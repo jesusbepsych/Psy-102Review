@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PSY 102 — Social Psych Quiz Quest</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  button { font: inherit; border: none; cursor: pointer; background: none; color: inherit; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    background-size: 400% 400%;
+    animation: gradientShift 20s ease infinite;
+    min-height: 100vh;
+    padding: 16px;
+    color: #1f2937;
+  }
+  @media (min-width: 640px) { body { padding: 24px; } }
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .display-font { font-family: 'Fredoka', sans-serif; }
+
+  #app { max-width: 768px; margin: 0 auto; }
+
+  /* Header */
+  header { color: #fff; text-align: center; margin-bottom: 24px; }
+  .pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border-radius: 9999px;
+    padding: 4px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 12px;
+  }
+  header h1 {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 2.25rem;
+    font-weight: 700;
+    margin: 0 0 8px;
+    text-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  }
+  @media (min-width: 640px) { header h1 { font-size: 3rem; } }
+  header p { color: rgba(255,255,255,0.9); font-size: 0.9rem; margin: 0; }
+  @media (min-width: 640px) { header p { font-size: 1rem; } }
+
+  /* Stats bar */
+  .stats-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .progress-shell {
+    flex: 1;
+    background: rgba(255,255,255,0.3);
+    backdrop-filter: blur(6px);
+    border-radius: 9999px;
+    height: 12px;
+    overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+  }
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(to right, #fcd34d, #f472b6);
+    border-radius: 9999px;
+    transition: width 0.5s ease;
+  }
+  .streak-badge {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: #fff;
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 9999px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.875rem;
+  }
+  .score-badge {
+    background: rgba(255,255,255,0.95);
+    color: #6d28d9;
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 9999px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    font-size: 0.875rem;
+  }
+
+  .q-meta {
+    color: rgba(255,255,255,0.9);
+    text-align: center;
+    font-size: 0.875rem;
+    margin-bottom: 12px;
+  }
+  .q-meta strong { font-weight: 700; }
+
+  /* Question card */
+  .question-card {
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  @media (min-width: 640px) { .question-card { padding: 32px; } }
+  .topic-tag {
+    display: inline-block;
+    background: #ede9fe;
+    color: #6d28d9;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    margin-bottom: 16px;
+  }
+  .question-text {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #1f2937;
+    line-height: 1.35;
+    margin: 0;
+  }
+  @media (min-width: 640px) { .question-text { font-size: 1.5rem; } }
+
+  /* Answers */
+  #answersContainer {
+    display: grid;
+    gap: 12px;
+  }
+  .answer-btn {
+    text-align: left;
+    background: #fff;
+    border: 2px solid transparent;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: all 0.2s ease;
+    width: 100%;
+  }
+  @media (min-width: 640px) { .answer-btn { padding: 20px; } }
+  .answer-btn:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    border-color: #c4b5fd;
+  }
+  .answer-btn:active:not(:disabled) { transform: translateY(-1px); }
+  .answer-btn:disabled { cursor: not-allowed; opacity: 0.85; }
+
+  .letter {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #8b5cf6;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ede9fe;
+    border-radius: 12px;
+    flex-shrink: 0;
+  }
+  .choice-text {
+    color: #1f2937;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  @media (min-width: 640px) { .choice-text { font-size: 1.125rem; } }
+
+  /* Footer */
+  .footer-row { text-align: center; margin-top: 24px; }
+  #skipBtn {
+    color: rgba(255,255,255,0.8);
+    font-size: 0.875rem;
+    text-decoration: underline;
+    padding: 8px 12px;
+  }
+  #skipBtn:hover { color: #fff; }
+
+  /* Confetti */
+  #confettiLayer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 100;
+  }
+  .confetti-dot {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+  }
+  @keyframes confettiFall {
+    0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+    100% { opacity: 0; transform: translate(var(--tx), 400px) rotate(720deg); }
+  }
+  .confetti-go { animation: confettiFall 1.2s ease-out forwards; }
+
+  /* Shake animation for the letter on wrong answers */
+  @keyframes letterShake {
+    0%, 100% { transform: translateX(0) rotate(0); }
+    10% { transform: translateX(-8px) rotate(-6deg); }
+    20% { transform: translateX(8px) rotate(6deg); }
+    30% { transform: translateX(-8px) rotate(-4deg); }
+    40% { transform: translateX(8px) rotate(4deg); }
+    50% { transform: translateX(-6px) rotate(-2deg); }
+    60% { transform: translateX(6px) rotate(2deg); }
+    70% { transform: translateX(-4px) rotate(-1deg); }
+    80% { transform: translateX(4px) rotate(1deg); }
+    90% { transform: translateX(-2px) rotate(0); }
+  }
+  .shake-letter { animation: letterShake 0.55s cubic-bezier(.36,.07,.19,.97); color: #dc2626 !important; }
+
+  /* Card fade-in on new question */
+  @keyframes cardIn {
+    0% { opacity: 0; transform: translateY(20px) scale(0.98); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .card-in { animation: cardIn 0.45s ease-out; }
+
+  /* Correct answer pulse */
+  @keyframes correctPulse {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34,197,94,0.7); }
+    50% { transform: scale(1.03); box-shadow: 0 0 0 20px rgba(34,197,94,0); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+  }
+  .correct-pulse {
+    animation: correctPulse 0.6s ease-out;
+    background: linear-gradient(135deg, #34d399, #10b981) !important;
+    color: #fff !important;
+  }
+  .correct-pulse .choice-text { color: #fff !important; }
+  .correct-pulse .letter { background: rgba(255,255,255,0.25); color: #fff; }
+
+  /* Wrong flash */
+  @keyframes wrongFlash {
+    0%, 100% { background-color: #fff; }
+    50% { background-color: #fee2e2; }
+  }
+  .wrong-flash { animation: wrongFlash 0.5s ease; }
+
+  /* Finished screen */
+  .finish-wrap { text-align: center; padding: 24px 0; }
+  .finish-emoji { font-size: 3.75rem; margin-bottom: 16px; }
+  .finish-title { font-family: 'Fredoka', sans-serif; font-size: 1.875rem; font-weight: 700; color: #1f2937; margin: 0 0 8px; }
+  .finish-sub { color: #6b7280; margin: 0 0 24px; }
+  .finish-stats { display: flex; justify-content: center; gap: 40px; margin-bottom: 24px; }
+  .finish-stat-num { font-family: 'Fredoka', sans-serif; font-size: 2.25rem; font-weight: 700; }
+  .finish-stat-num.score { color: #7c3aed; }
+  .finish-stat-num.answered { color: #ec4899; }
+  .finish-stat-label { font-size: 0.75rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.08em; }
+  .play-again-btn {
+    background: linear-gradient(to right, #8b5cf6, #ec4899);
+    color: #fff;
+    font-weight: 700;
+    padding: 12px 32px;
+    border-radius: 9999px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    font-size: 1rem;
+    transition: transform 0.15s ease;
+  }
+  .play-again-btn:hover { transform: scale(1.05); }
+
+  /* Next-question button (revealed after correct answer) */
+  .next-wrap {
+    display: none;
+    margin-top: 20px;
+    text-align: center;
+  }
+  .next-wrap.show { display: block; animation: cardIn 0.35s ease-out; }
+  .next-btn {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 1.125rem;
+    padding: 14px 36px;
+    border-radius: 9999px;
+    box-shadow: 0 10px 25px rgba(16,185,129,0.4);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .next-btn:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 14px 30px rgba(16,185,129,0.5);
+  }
+  .next-hint {
+    color: rgba(255,255,255,0.85);
+    font-size: 0.8rem;
+    margin-top: 10px;
+  }
+
+  /* Attempt history */
+  .history-section {
+    margin-top: 32px;
+    text-align: left;
+    border-top: 1px solid #e5e7eb;
+    padding-top: 24px;
+  }
+  .history-title {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #374151;
+    margin: 0 0 12px;
+  }
+  .attempt-row {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 8px 14px;
+    align-items: center;
+    font-size: 0.85rem;
+  }
+  .attempt-row.current {
+    background: linear-gradient(135deg, #ede9fe, #fce7f3);
+    border-color: #c4b5fd;
+  }
+  .attempt-num {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    color: #7c3aed;
+    font-size: 1.1rem;
+    background: #fff;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  }
+  .attempt-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    color: #4b5563;
+  }
+  .attempt-details .lbl { color: #9ca3af; margin-right: 3px; font-size: 0.75rem; }
+  .attempt-details .val { font-weight: 700; color: #1f2937; }
+  .attempt-date {
+    color: #6b7280;
+    font-size: 0.75rem;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .clear-history-btn {
+    background: transparent;
+    color: #9ca3af;
+    font-size: 0.75rem;
+    text-decoration: underline;
+    padding: 6px 10px;
+    margin-top: 6px;
+  }
+  .clear-history-btn:hover { color: #dc2626; }
+
+  /* Small history link on quiz screen */
+  #historyLink {
+    color: rgba(255,255,255,0.75);
+    font-size: 0.75rem;
+    text-decoration: underline;
+    padding: 4px 10px;
+    margin-left: 8px;
+  }
+  #historyLink:hover { color: #fff; }
+
+  /* ========== HOME SCREEN ========== */
+  #homeScreen { color: #fff; }
+  .home-header { text-align: center; margin-bottom: 32px; }
+  .home-header h1 {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0 0 8px;
+    text-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  }
+  @media (min-width: 640px) { .home-header h1 { font-size: 3.25rem; } }
+  .home-header p { color: rgba(255,255,255,0.9); margin: 0; font-size: 0.95rem; }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  @media (min-width: 640px) { .mode-grid { grid-template-columns: 1fr 1fr; gap: 20px; } }
+
+  .mode-card {
+    background: #fff;
+    border-radius: 24px;
+    padding: 24px;
+    text-align: left;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 3px solid transparent;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    color: #1f2937;
+  }
+  .mode-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.25);
+    border-color: rgba(255,255,255,0.6);
+  }
+  .mode-icon {
+    font-size: 2.5rem;
+    line-height: 1;
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mode-icon.mc { background: linear-gradient(135deg, #ede9fe, #fbcfe8); }
+  .mode-icon.fib { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+  .mode-title {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin: 0;
+  }
+  .mode-desc {
+    color: #6b7280;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    margin: 0;
+    flex: 1;
+  }
+  .mode-stats {
+    display: flex;
+    gap: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #f3f4f6;
+    font-size: 0.8rem;
+    color: #6b7280;
+  }
+  .mode-stats strong { color: #1f2937; font-weight: 700; }
+  .mode-cta {
+    display: inline-block;
+    align-self: flex-start;
+    background: linear-gradient(to right, #8b5cf6, #ec4899);
+    color: #fff;
+    font-weight: 700;
+    padding: 10px 20px;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+  }
+  .mode-card.fib .mode-cta { background: linear-gradient(to right, #10b981, #059669); }
+
+  .home-history {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(6px);
+    border-radius: 20px;
+    padding: 20px;
+    color: #fff;
+  }
+  .home-history h3 {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.05rem;
+    margin: 0 0 12px;
+    font-weight: 600;
+  }
+  .home-history .attempt-row {
+    background: rgba(255,255,255,0.85);
+  }
+  .home-history-empty {
+    color: rgba(255,255,255,0.85);
+    text-align: center;
+    padding: 12px;
+    font-size: 0.9rem;
+  }
+  .home-clear {
+    display: block;
+    margin: 12px auto 0;
+    color: rgba(255,255,255,0.7);
+    font-size: 0.75rem;
+    text-decoration: underline;
+  }
+  .home-clear:hover { color: #fff; }
+
+  /* Quiz-type badge shown on attempt rows */
+  .type-badge {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-right: 6px;
+  }
+  .type-badge.mc { background: #ede9fe; color: #6d28d9; }
+  .type-badge.fib { background: #d1fae5; color: #047857; }
+
+  /* Back-to-home link in-quiz (legacy footer position — now hidden) */
+  #backHomeLink {
+    color: rgba(255,255,255,0.75);
+    font-size: 0.75rem;
+    text-decoration: underline;
+    padding: 4px 10px;
+    margin-right: 8px;
+    display: none; /* replaced by the top nav */
+  }
+  #backHomeLink:hover { color: #fff; }
+
+  /* Top nav bar inside the quiz screen — always tappable, mobile-friendly */
+  .top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.95);
+    color: #6d28d9;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 10px 18px;
+    min-height: 44px;   /* iOS/Android tap target minimum */
+    border-radius: 9999px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    cursor: pointer;
+  }
+  .nav-btn:hover, .nav-btn:active {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+  .nav-btn.secondary {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: none;
+    border: 1px solid rgba(255,255,255,0.35);
+  }
+  .nav-btn.secondary:hover, .nav-btn.secondary:active {
+    background: rgba(255,255,255,0.3);
+  }
+
+  /* Inline confirmation shown when tapping Home mid-attempt */
+  .home-confirm {
+    background: #fff;
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    display: none;
+    animation: cardIn 0.3s ease-out;
+  }
+  .home-confirm.show { display: block; }
+  .home-confirm p {
+    margin: 0 0 12px;
+    color: #374151;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .home-confirm-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .home-confirm-btn {
+    padding: 10px 22px;
+    border-radius: 9999px;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .home-confirm-btn.leave {
+    background: linear-gradient(to right, #ef4444, #dc2626);
+    color: #fff;
+    box-shadow: 0 6px 15px rgba(220,38,38,0.35);
+  }
+  .home-confirm-btn.stay {
+    background: #f3f4f6;
+    color: #374151;
+  }
+
+  /* ========== FILL-IN-THE-BLANK STYLING ========== */
+  .blank {
+    display: inline-block;
+    min-width: 100px;
+    padding: 2px 12px;
+    margin: 0 4px;
+    border-bottom: 3px solid #8b5cf6;
+    color: transparent;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    text-align: center;
+    transform: translateY(2px);
+    transition: all 0.4s ease;
+  }
+  .blank.filled {
+    color: #059669;
+    border-bottom-color: #10b981;
+    background: linear-gradient(180deg, transparent 60%, #d1fae5 60%);
+    animation: blankFill 0.5s ease;
+  }
+  @keyframes blankFill {
+    0% { transform: translateY(2px) scale(1); }
+    50% { transform: translateY(-2px) scale(1.08); }
+    100% { transform: translateY(2px) scale(1); }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ===== HOME SCREEN ===== -->
+  <div id="homeScreen">
+    <div class="home-header">
+      <div class="pill">🧠 PSY 102 · Final Review</div>
+      <h1>Quiz Quest</h1>
+      <p>Choose your challenge below.</p>
+    </div>
+
+    <div class="mode-grid">
+      <button class="mode-card" data-quiz="mc">
+        <div class="mode-icon mc">🎯</div>
+        <h2 class="mode-title">Multiple Choice</h2>
+        <p class="mode-desc">Classic Q&amp;A. Read the question, pick from four options. Wrong picks shake — you can't move on until you nail it.</p>
+        <div class="mode-stats">
+          <span><strong id="mcCount">55</strong> questions</span>
+          <span>·</span>
+          <span><span id="mcBest">—</span> best score</span>
+        </div>
+        <span class="mode-cta">Start Multiple Choice →</span>
+      </button>
+
+      <button class="mode-card fib" data-quiz="fib">
+        <div class="mode-icon fib">✍️</div>
+        <h2 class="mode-title">Fill in the Blank</h2>
+        <p class="mode-desc">A statement with one key term missing. Pick from three choices. Correct answer? The blank fills in so it locks into memory.</p>
+        <div class="mode-stats">
+          <span><strong id="fibCount">0</strong> questions</span>
+          <span>·</span>
+          <span><span id="fibBest">—</span> best score</span>
+        </div>
+        <span class="mode-cta">Start Fill in the Blank →</span>
+      </button>
+    </div>
+
+    <div class="home-history">
+      <h3>Recent attempts</h3>
+      <div id="homeAttemptsList"></div>
+      <button class="home-clear" id="homeClearBtn" style="display:none">Clear all history</button>
+    </div>
+  </div>
+
+  <!-- ===== QUIZ SCREEN ===== -->
+  <div id="quizScreen" style="display:none">
+    <div class="top-nav">
+      <button id="homeNavBtn" class="nav-btn">🏠 <span>Home</span></button>
+      <button id="historyNavBtn" class="nav-btn secondary">📊 <span>History</span></button>
+    </div>
+
+    <div id="homeConfirm" class="home-confirm">
+      <p>Leave this attempt? Your progress won't be saved.</p>
+      <div class="home-confirm-buttons">
+        <button class="home-confirm-btn leave" id="confirmLeaveBtn">Yes, go home</button>
+        <button class="home-confirm-btn stay" id="confirmStayBtn">Keep going</button>
+      </div>
+    </div>
+
+    <header>
+      <div class="pill" id="quizPill">🧠 PSY 102</div>
+      <h1 id="quizTitle">Social Psych Quiz Quest</h1>
+      <p id="quizSubtitle">Get it right to unlock the Next button.</p>
+    </header>
+
+    <div class="stats-row">
+      <div class="progress-shell">
+        <div id="progressBar" class="progress-bar-fill"></div>
+      </div>
+      <div id="streakBadge" class="streak-badge">
+        <span>🔥</span><span id="streakCount">0</span>
+      </div>
+      <div class="score-badge">
+        ⭐ <span id="scoreCount">0</span>
+      </div>
+    </div>
+
+    <div class="q-meta">
+      Question <strong id="questionNum">1</strong> · Answered: <span id="answeredCount">0</span>
+    </div>
+
+    <div id="questionCard" class="question-card card-in">
+      <div id="topicTag" class="topic-tag">Lecture</div>
+      <p id="questionText" class="question-text"></p>
+    </div>
+
+    <div id="answersContainer"></div>
+
+    <div id="nextWrap" class="next-wrap">
+      <button id="nextBtn" class="next-btn">Next question →</button>
+      <div class="next-hint">Take a second — then move on when ready.</div>
+    </div>
+
+    <div class="footer-row">
+      <button id="backHomeLink">← Home</button>
+      <button id="skipBtn">Skip this one →</button>
+      <button id="historyLink">View past attempts</button>
+    </div>
+  </div>
+
+  <div id="confettiLayer"></div>
+</div>
+
+<script>
+/* ============================================================
+   QUESTION BANK — every question and answer drawn strictly
+   from Professor_Final_Review_Doc.docx
+   ============================================================ */
+const MC_QUESTIONS = [
+  {
+    topic: "Lecture 1 · Intro",
+    q: "According to Gordon Allport's foundational definition, social psychology is the scientific attempt to explain how individuals are influenced by the presence of other human beings — in what forms?",
+    choices: [
+      "Only actual, physical presence",
+      "Actual, imagined, or implied presence",
+      "Imagined presence only, since real influence is trivial",
+      "Institutional presence such as schools and governments"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Lecture 1 · Intro",
+    q: "In the study of sympathy cards comparing the United States and Germany, what pattern did researchers find?",
+    choices: [
+      "American cards contain more negative words; German cards more positive words",
+      "American and German cards were essentially identical in emotional tone",
+      "American cards contain more positive words; German cards more often include negative or serious words",
+      "Both cultures avoided emotional words entirely in sympathy cards"
+    ],
+    correct: 2
+  },
+  {
+    topic: "Lecture 1 · Intro",
+    q: "Kurt Lewin's classic equation captures a central principle of social psychology. What does it state?",
+    choices: [
+      "Behavior = f(Person, Environment)",
+      "Behavior = Person × Culture",
+      "Behavior = f(Genes, Rewards)",
+      "Behavior = Situation − Personality"
+    ],
+    correct: 0
+  },
+  {
+    topic: "Lecture 1 · Intro",
+    q: "In the Yeo et al. (2023) study on 8 a.m. classes, what did the researchers find using Wi-Fi attendance records?",
+    choices: [
+      "Early classes had the highest attendance because students were fresh",
+      "Early classes had the lowest attendance and were linked to less sleep and lower GPAs",
+      "Sleep patterns were unaffected by class time",
+      "Only students who identified as 'early risers' enrolled in 8 a.m. classes"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Lecture 2 · Methods",
+    q: "The tendency to overestimate, after the fact, how predictable an outcome was is known as:",
+    choices: [
+      "Confirmation bias",
+      "The self-serving bias",
+      "Hindsight bias",
+      "The availability heuristic"
+    ],
+    correct: 2
+  },
+  {
+    topic: "Lecture 2 · Methods",
+    q: "Following Karl Popper, how should we think about scientific theories?",
+    choices: [
+      "Enough good data can definitively prove a theory true",
+      "No amount of data can prove a theory true once and for all; we prefer theories that survive severe tests",
+      "Theories should never be revised once accepted",
+      "Induction alone is sufficient to establish scientific truth"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Lecture 2 · Methods",
+    q: "In the hot-sauce/insult study as originally described, why is it correlational rather than experimental?",
+    choices: [
+      "It uses a confederate, and confederates make a study non-experimental",
+      "All participants experience the same insult; no independent variable is manipulated across conditions",
+      "The hot-sauce measure is not quantitative",
+      "It takes place in a laboratory setting"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Lecture 2 · Methods",
+    q: "A correlation coefficient typically ranges from:",
+    choices: [
+      "0 to 100",
+      "−1.0 to +1.0",
+      "−10 to +10",
+      "0 to 1.0"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Lecture 2 · Methods",
+    q: "To validate their Twitter-based happiness index, researchers correlated it with what established measure?",
+    choices: [
+      "The Beck Depression Inventory",
+      "The Gallup Well-Being Index",
+      "The Big Five personality inventory",
+      "The Implicit Association Test"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Lecture 3 · Self",
+    q: "The Twenty Statements Test asks participants to respond to which prompt?",
+    choices: [
+      "\"What do others think of me?\"",
+      "\"Who am I?\"",
+      "\"What do I want in life?\"",
+      "\"Describe your childhood\""
+    ],
+    correct: 1
+  },
+  {
+    topic: "Lecture 3 · Self",
+    q: "In self-referential processing tasks, which type of judgment leads to the best memory for words?",
+    choices: [
+      "Deciding whether words are in capital letters",
+      "Deciding whether words rhyme",
+      "Deciding whether two words are similar in meaning",
+      "Deciding whether words describe oneself personally"
+    ],
+    correct: 3
+  },
+  {
+    topic: "Lecture 3 · Self",
+    q: "According to Markus & Kitayama, an independent self-construal emphasizes what?",
+    choices: [
+      "Roles, obligations, and responsiveness to others' needs",
+      "Internal attributes such as personal preferences, goals, rights, and feelings",
+      "Duty, harmony, and situational appropriateness",
+      "Complete rejection of any social ties"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Lecture 3 · Self",
+    q: "In Prof. Heejung Kim's pen study, European American participants tended to choose which pen, and Asian American participants which?",
+    choices: [
+      "Both groups equally chose the unique pen",
+      "European Americans chose a common pen; Asian Americans chose the unique pen",
+      "European Americans chose the unique pen; Asian Americans tended to choose a common pen",
+      "Neither group would take a pen at all"
+    ],
+    correct: 2
+  },
+  {
+    topic: "Lecture 3 · Self (cont.)",
+    q: "Self-Perception Theory proposes that people come to know their internal states by:",
+    choices: [
+      "Deep introspection into unconscious desires",
+      "Observing their own behavior, especially when internal cues are weak or ambiguous",
+      "Consulting authority figures for feedback",
+      "Comparing themselves to strangers"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Lecture 3 · Self (cont.)",
+    q: "In the classic misattribution of arousal 'bridge study,' men who crossed the scary bridge were more likely to:",
+    choices: [
+      "Refuse to speak to the experimenter afterward",
+      "Later call the female experimenter, apparently interpreting arousal as romantic interest",
+      "Rate the bridge itself as less frightening",
+      "Report physical injury"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Lecture 3 · Self (cont.)",
+    q: "In the Yale cognitive-dissonance study, students who wrote a pro-police essay for a small reward (50¢) reported attitudes that were:",
+    choices: [
+      "Less favorable toward the police than those paid $10",
+      "More favorable toward the police than those paid $10",
+      "Identical to those paid $10",
+      "Unchanged from the control group"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Lecture 3 · Self (cont.)",
+    q: "The spotlight effect refers to which tendency?",
+    choices: [
+      "Overestimating the extent to which others notice and evaluate our behavior or appearance",
+      "Feeling less self-aware in the presence of others",
+      "Assuming everyone is judging us harshly",
+      "Comparing ourselves upward to more successful people"
+    ],
+    correct: 0
+  },
+  {
+    topic: "Lecture 3 · Self (cont.)",
+    q: "According to Festinger's social comparison theory, when are people most likely to compare themselves with others?",
+    choices: [
+      "Only when they feel very confident in their abilities",
+      "When no objective standard exists, or when they feel uncertain about their abilities or beliefs",
+      "Never — self-evaluation is always absolute",
+      "Only in competitive contexts"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Lecture 4 · Social Cognition",
+    q: "Which term describes the typical sequence of events in familiar situations, like going to a restaurant?",
+    choices: [
+      "Person schema",
+      "Role schema",
+      "Event schema (or script)",
+      "Self-schema"
+    ],
+    correct: 2
+  },
+  {
+    topic: "Lecture 4 · Social Cognition",
+    q: "The availability heuristic leads people to judge the likelihood of an event based on:",
+    choices: [
+      "How similar the event is to a mental prototype",
+      "The base rate of the event in the population",
+      "How easily examples of the event come to mind",
+      "How recently they studied statistics"
+    ],
+    correct: 2
+  },
+  {
+    topic: "Lecture 4 · Social Cognition",
+    q: "In a sample of 95 lawyers and 5 engineers, people judge a 'quiet, detail-oriented, math-loving' person to be an engineer. This illustrates:",
+    choices: [
+      "The availability heuristic",
+      "The base rate fallacy",
+      "Confirmation bias",
+      "Hindsight bias"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Lecture 4 · Social Cognition",
+    q: "After five consecutive coin-flip heads, believing tails is 'due' on the next flip reflects:",
+    choices: [
+      "The availability heuristic",
+      "Confirmation bias",
+      "The gambler's fallacy",
+      "Base rate fallacy"
+    ],
+    correct: 2
+  },
+  {
+    topic: "Lecture 5 · Attributions",
+    q: "Kelley's Covariation Model uses three types of information to guide attributions. They are:",
+    choices: [
+      "Salience, availability, and representativeness",
+      "Consensus, distinctiveness, and consistency",
+      "Person, situation, and outcome",
+      "Cognitive, affective, and behavioral"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Lecture 5 · Attributions",
+    q: "The fundamental attribution error (correspondence bias) is the tendency to:",
+    choices: [
+      "Over-attribute others' behavior to their dispositions while underweighting situational constraints",
+      "Over-attribute others' behavior to situational forces",
+      "Blame oneself for others' actions",
+      "Refuse to make attributions at all"
+    ],
+    correct: 0
+  },
+  {
+    topic: "Lecture 5 · Attributions",
+    q: "In the 'Jeopardy!'-style quiz study, participants and observers rated the questioners as more intelligent because they:",
+    choices: [
+      "Correctly recognized that the format gave questioners a structural advantage",
+      "Failed to recognize the situational advantage and attributed knowledge to disposition",
+      "Were told beforehand which role was harder",
+      "Only rated the contestants, not questioners"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Lecture 5 · Attributions",
+    q: "The self-serving bias describes the tendency to:",
+    choices: [
+      "Attribute both successes and failures to internal traits",
+      "Attribute success to external factors and failure to internal traits",
+      "Attribute success to internal qualities and failure to external circumstances",
+      "Refuse to take credit for anything"
+    ],
+    correct: 2
+  },
+  {
+    topic: "Lecture 5 · Attributions",
+    q: "How does the self-serving bias tend to differ between Western and East Asian cultures?",
+    choices: [
+      "It is much stronger in East Asian cultures",
+      "It is weaker or even reversed in East Asian cultures compared to Western contexts",
+      "It is completely absent in Western cultures",
+      "It is identical across cultures"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Social Perception II",
+    q: "In the 'Who Said What' paradigm, what kind of memory errors do participants make more often?",
+    choices: [
+      "More between-category errors (confusing a man with a woman) than within-category errors",
+      "More within-category errors (confusing two men) than between-category errors",
+      "Equal numbers of both types of errors",
+      "No errors at all — memory is essentially perfect"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Social Perception II",
+    q: "The outgroup homogeneity effect is the tendency to:",
+    choices: [
+      "See ingroup members as more alike than outgroup members",
+      "See outgroup members as more similar to one another than ingroup members",
+      "Believe all groups are essentially interchangeable",
+      "Feel no emotional reactions toward outgroups"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Social Perception II",
+    q: "Stereotype, prejudice, and discrimination map onto which three levels, respectively?",
+    choices: [
+      "Behavioral, cognitive, affective",
+      "Cognitive, affective, behavioral",
+      "Affective, behavioral, cognitive",
+      "Genetic, environmental, cultural"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Group Processes I",
+    q: "Zajonc's drive theory of social facilitation proposes that the mere presence of others:",
+    choices: [
+      "Always improves performance regardless of task",
+      "Elevates arousal, which strengthens the dominant response — helping simple tasks and hurting complex ones",
+      "Reduces arousal and calms the performer",
+      "Has no measurable effect on physiological state"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Group Processes I",
+    q: "Social loafing is most likely when:",
+    choices: [
+      "Individual contributions are anonymous or untracked, and the task is low in personal meaning",
+      "Every individual's output is clearly identified and evaluated",
+      "The group is very small and highly cohesive",
+      "The task is highly meaningful to each member"
+    ],
+    correct: 0
+  },
+  {
+    topic: "Group Processes I",
+    q: "In the Halloween 'one candy' deindividuation study, which combination produced the most rule violations?",
+    choices: [
+      "Children arriving alone and identified by name",
+      "Children arriving in groups and identified by name",
+      "Children arriving alone and remaining anonymous",
+      "Children arriving in groups and remaining anonymous"
+    ],
+    correct: 3
+  },
+  {
+    topic: "Group Processes II",
+    q: "In Tajfel's minimal group paradigm using Klee vs. Kandinsky painting preferences, participants most often chose to:",
+    choices: [
+      "Maximize joint profit for both groups",
+      "Maximize in-group profit, even at the cost of a smaller total",
+      "Distribute resources completely equally regardless of group",
+      "Refuse to allocate any resources at all"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Group Processes II",
+    q: "The Robbers Cave study found that intergroup hostility was most effectively reduced by:",
+    choices: [
+      "Simply having the two groups watch a movie together",
+      "Increasing the size of the winner's prize",
+      "Cooperation toward shared, superordinate goals",
+      "Separating the groups permanently"
+    ],
+    correct: 2
+  },
+  {
+    topic: "Group Processes II",
+    q: "Groupthink is a pattern of faulty decision making in cohesive groups where:",
+    choices: [
+      "Members carefully consider every dissenting view before deciding",
+      "The drive to reach consensus overrides the drive to get it right",
+      "Leaders always withhold their preferences at the start",
+      "Groups seek independent expert input at every stage"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Altruism",
+    q: "In the Good Samaritan seminary study, what most strongly determined whether students stopped to help a slumped victim?",
+    choices: [
+      "Whether they were assigned to speak about the Good Samaritan parable",
+      "How religious they reported being",
+      "The degree of time pressure they were under",
+      "Whether they had helped anyone before"
+    ],
+    correct: 2
+  },
+  {
+    topic: "Altruism",
+    q: "Pluralistic ignorance occurs when:",
+    choices: [
+      "Each individual privately believes something is wrong but assumes others' calm behavior means no action is needed",
+      "Everyone in a group is genuinely unconcerned about a situation",
+      "People know the correct answer but conform anyway",
+      "One person mistakenly interprets a crisis as an emergency"
+    ],
+    correct: 0
+  },
+  {
+    topic: "Altruism",
+    q: "In the classic 'Smoke-Filled Room' study, participants were LEAST likely to report the smoke when they were:",
+    choices: [
+      "Alone in the room",
+      "Surrounded by passive confederates who ignored the smoke",
+      "Told beforehand that smoke would appear",
+      "In a very small room"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Aggression",
+    q: "The difference between reactive (hostile) and proactive (instrumental) aggression is best described as:",
+    choices: [
+      "Reactive is planned and cold-blooded; proactive is impulsive",
+      "Reactive is impulsive and 'hot-blooded'; proactive is premeditated and goal-directed",
+      "They are identical concepts under different names",
+      "Reactive occurs only in animals; proactive only in humans"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Aggression",
+    q: "In the corridor-bump study of Southern vs. Northern U.S. men, Southern men who were insulted showed:",
+    choices: [
+      "A sharp rise in testosterone and less interpersonal distance yielded to an approaching confederate",
+      "No physiological response and greater interpersonal distance",
+      "Lower testosterone than Northern men",
+      "Immediate apology and withdrawal"
+    ],
+    correct: 0
+  },
+  {
+    topic: "Aggression",
+    q: "'Alcohol myopia' refers to alcohol's tendency to:",
+    choices: [
+      "Improve peripheral vision",
+      "Narrow attentional focus onto the most salient cues in the environment",
+      "Broaden empathy for others",
+      "Enhance memory for social norms"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Social Influence",
+    q: "Descriptive and prescriptive (injunctive) norms differ in that:",
+    choices: [
+      "Descriptive norms describe what people ought to do; prescriptive norms describe what people actually do",
+      "Descriptive norms describe what most people actually do; prescriptive norms describe what people ought to do",
+      "They are two names for the same concept",
+      "Descriptive norms apply only in laboratories"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Social Influence",
+    q: "Sherif's autokinetic-effect experiment is a classic demonstration of:",
+    choices: [
+      "Normative social influence",
+      "Informational social influence",
+      "Obedience to authority",
+      "The bystander effect"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Social Influence",
+    q: "In Asch's line-judgment experiment, participants conformed to the group's obviously wrong answer on critical trials at what approximate rate?",
+    choices: [
+      "About 5% of the time",
+      "About 37% of the time",
+      "About 75% of the time",
+      "Nearly 100% of the time"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Social Influence",
+    q: "In Asch's variations, what most dramatically reduced conformity (dropping it to about 5% on critical trials)?",
+    choices: [
+      "Increasing the number of confederates from 3 to 10",
+      "Giving participants a monetary reward for accuracy",
+      "Having even one ally who also gave the correct answer",
+      "Running the study with older participants"
+    ],
+    correct: 2
+  },
+  {
+    topic: "Social Influence",
+    q: "In the Goldstein & Cialdini hotel towel study, which descriptive-norm message produced the highest reuse rates?",
+    choices: [
+      "The standard environmental appeal with no norm information",
+      "A message referring to 'most hotel guests in general'",
+      "A message referring to 'guests of the same gender'",
+      "A message referring to 'guests who stayed in this very room'"
+    ],
+    correct: 3
+  },
+  {
+    topic: "Social Influence",
+    q: "The key difference between the ultimatum game and the dictator game is that:",
+    choices: [
+      "In the dictator game, the recipient has no power to accept or reject — whatever the dictator chooses is implemented",
+      "In the ultimatum game, no money is actually exchanged",
+      "The dictator game requires three players; the ultimatum game requires two",
+      "The dictator always keeps 100% by rule"
+    ],
+    correct: 0
+  },
+  {
+    topic: "Social Influence",
+    q: "The foot-in-the-door technique (small 'Drive Carefully' sign leading to acceptance of a larger sign) demonstrates which Cialdini principle?",
+    choices: [
+      "Reciprocity",
+      "Commitment and consistency",
+      "Scarcity",
+      "Social proof"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Open Practices",
+    q: "The Bargh et al. (1996) 'elderly-priming' walking study was famously challenged by Doyen et al. (2012), whose replication attempt found:",
+    choices: [
+      "An even larger effect than the original",
+      "The same effect but only for older participants",
+      "No difference between primed and non-primed participants' walking speeds",
+      "That participants walked faster after elderly priming"
+    ],
+    correct: 2
+  },
+  {
+    topic: "Open Practices",
+    q: "The 'garden of forking paths' or p-hacking refers to:",
+    choices: [
+      "Trying many different analytic paths and selectively reporting only analyses that 'work,' inflating false-positive rates",
+      "A rigorous statistical technique for controlling error rates",
+      "Preregistering hypotheses before data collection",
+      "Sharing data openly in public repositories"
+    ],
+    correct: 0
+  },
+  {
+    topic: "Open Practices",
+    q: "In a preregistered study, researchers:",
+    choices: [
+      "Are guaranteed to find a significant result",
+      "Publicly specify their hypotheses, sampling plan, and analysis strategy before collecting data",
+      "Can freely adjust their analyses after seeing the data",
+      "Do not need to share data or code"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Cultural Variation",
+    q: "The acronym 'WEIRD,' as used to describe overrepresented samples in psychology, stands for:",
+    choices: [
+      "Wealthy, Ethnic, Innovative, Reliable, Democratic",
+      "Western, Educated, Industrialized, Rich, and Democratic",
+      "Western, Elite, Individualist, Rational, Dominant",
+      "White, European, Industrial, Rich, Developed"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Cultural Variation",
+    q: "Talhelm and colleagues' 'rice–wheat' theory proposes that historically rice-farming regions of China tend to foster:",
+    choices: [
+      "More independent, analytic thinking and looser norms",
+      "More interdependence, holistic thinking, and tighter norms",
+      "No distinctive psychological patterns compared to wheat regions",
+      "Complete rejection of tradition and cooperation"
+    ],
+    correct: 1
+  },
+  {
+    topic: "Cultural Variation",
+    q: "In Talhelm's Starbucks observational study, patrons in wheat-region cities were about three times more likely to:",
+    choices: [
+      "Sit with companions rather than alone",
+      "Squeeze through chairs blocking an aisle",
+      "Move the blocking chair out of the way (actively changing the environment)",
+      "Leave the café entirely"
+    ],
+    correct: 2
+  }
+];
+
+/* ============================================================
+   FILL-IN-THE-BLANK QUESTION BANK — every sentence taken from
+   Professor_Final_Review_Doc.docx with one meaningful word removed.
+   The "___" marker in `q` is where the blank appears.
+   ============================================================ */
+const FIB_QUESTIONS = [
+  { topic: "Lecture 1 · Intro",
+    q: "Social psychology explains how individuals are influenced by the actual, ___, or the implied presence of other human beings.",
+    choices: ["imagined", "silent", "voluntary"], correct: 0 },
+  { topic: "Lecture 1 · Intro",
+    q: "Lewin's classic equation states that Behavior = f(Person, ___).",
+    choices: ["Environment", "Culture", "Genetics"], correct: 0 },
+  { topic: "Lecture 1 · Intro",
+    q: "American sympathy cards tend to contain more ___ words, while German cards more often include negative or serious words.",
+    choices: ["positive", "religious", "neutral"], correct: 0 },
+  { topic: "Lecture 1 · Intro",
+    q: "Yeo et al. (2023) found that 8 a.m. classes have the ___ attendance rates of the day.",
+    choices: ["lowest", "highest", "most variable"], correct: 0 },
+  { topic: "Lecture 2 · Methods",
+    q: "Hindsight bias is the tendency to overestimate, after the fact, how ___ an outcome was.",
+    choices: ["predictable", "traumatic", "significant"], correct: 0 },
+  { topic: "Lecture 2 · Methods",
+    q: "A hypothesis is an educated, testable claim derived from a theory, ideally in ___ form.",
+    choices: ["if–then", "mathematical", "narrative"], correct: 0 },
+  { topic: "Lecture 2 · Methods",
+    q: "The correlation coefficient typically ranges from −1.0 to ___.",
+    choices: ["+1.0", "+100", "0"], correct: 0 },
+  { topic: "Lecture 2 · Methods",
+    q: "Without at least two conditions that differ by a researcher-controlled manipulation, a study can reveal associations but cannot adjudicate ___.",
+    choices: ["causality", "correlation", "significance"], correct: 0 },
+  { topic: "Lecture 2 · Methods",
+    q: "Researchers validated their Twitter-based happiness index by correlating it with the established ___ Well-Being Index.",
+    choices: ["Gallup", "Harris", "Pew"], correct: 0 },
+  { topic: "Lecture 3 · Self",
+    q: "Psychologists propose that self-knowledge is organized into ___ — cognitive frameworks that store and structure information about who we are.",
+    choices: ["self-schemas", "self-scripts", "self-narratives"], correct: 0 },
+  { topic: "Lecture 3 · Self",
+    q: "An independent self-construal highlights ___ attributes — personal preferences, goals, rights, and feelings — as the core of identity.",
+    choices: ["internal", "cultural", "shared"], correct: 0 },
+  { topic: "Lecture 3 · Self",
+    q: "An interdependent self-construal centers identity in ___: the self is understood through roles, obligations, and responsiveness to others.",
+    choices: ["relationships", "achievements", "possessions"], correct: 0 },
+  { topic: "Lecture 3 · Self",
+    q: "In Prof. Heejung Kim's pen study, the majority of European American participants selected the ___ colored pen.",
+    choices: ["uniquely", "brightly", "darker"], correct: 0 },
+  { topic: "Lecture 3 · Self (cont.)",
+    q: "Self-Perception Theory suggests that people infer their own internal states by ___ their behavior, especially when internal cues are weak or ambiguous.",
+    choices: ["observing", "suppressing", "justifying"], correct: 0 },
+  { topic: "Lecture 3 · Self (cont.)",
+    q: "In the classic bridge study, men who crossed the scary bridge misattributed their arousal and experienced it as ___ interest.",
+    choices: ["romantic", "academic", "competitive"], correct: 0 },
+  { topic: "Lecture 3 · Self (cont.)",
+    q: "In the Yale police-essay study, the small-reward group (50¢) reported ___ favorable attitudes toward the police than the large-reward group ($10).",
+    choices: ["more", "less", "equally"], correct: 0 },
+  { topic: "Lecture 3 · Self (cont.)",
+    q: "Cognitive dissonance theory explains the counterintuitive Yale result through the logic of insufficient ___.",
+    choices: ["justification", "attention", "reward"], correct: 0 },
+  { topic: "Lecture 3 · Self (cont.)",
+    q: "The ___ effect is the tendency to overestimate the extent to which others notice and evaluate our behavior or appearance.",
+    choices: ["spotlight", "mirror", "halo"], correct: 0 },
+  { topic: "Lecture 3 · Self (cont.)",
+    q: "Social comparison theory was first articulated by Leon ___.",
+    choices: ["Festinger", "Asch", "Milgram"], correct: 0 },
+  { topic: "Lecture 4 · Social Cognition",
+    q: "Event schemas — describing the typical sequence of events in familiar situations — are often also called ___.",
+    choices: ["scripts", "prototypes", "heuristics"], correct: 0 },
+  { topic: "Lecture 4 · Social Cognition",
+    q: "The availability heuristic is the tendency to estimate the likelihood of an event based on how easily examples come to ___.",
+    choices: ["mind", "print", "consensus"], correct: 0 },
+  { topic: "Lecture 4 · Social Cognition",
+    q: "The base rate ___ occurs when people ignore general statistical information and instead rely on individuating information.",
+    choices: ["fallacy", "heuristic", "illusion"], correct: 0 },
+  { topic: "Lecture 4 · Social Cognition",
+    q: "The gambler's ___ is the mistaken belief that random events should 'balance out' over short sequences.",
+    choices: ["fallacy", "heuristic", "paradox"], correct: 0 },
+  { topic: "Lecture 5 · Attributions",
+    q: "Kelley's Covariation Model uses three types of information to guide attributions: consensus, distinctiveness, and ___.",
+    choices: ["consistency", "salience", "severity"], correct: 0 },
+  { topic: "Lecture 5 · Attributions",
+    q: "The fundamental attribution error is also called the ___ bias.",
+    choices: ["correspondence", "confirmation", "hindsight"], correct: 0 },
+  { topic: "Lecture 5 · Attributions",
+    q: "In the 'Jeopardy!' study, only the ___ themselves recognized that their apparent superiority reflected the situation, not their personal ability.",
+    choices: ["questioners", "contestants", "observers"], correct: 0 },
+  { topic: "Lecture 5 · Attributions",
+    q: "The self-serving bias is the tendency to attribute success to internal qualities but failure to ___ circumstances.",
+    choices: ["external", "hidden", "random"], correct: 0 },
+  { topic: "Lecture 5 · Attributions",
+    q: "East Asian cultures show a weaker or even ___ self-serving tendency compared to Western contexts.",
+    choices: ["reversed", "stronger", "identical"], correct: 0 },
+  { topic: "Social Perception II",
+    q: "The outgroup ___ effect is the tendency to see members of an outgroup as more similar to one another than members of one's own group.",
+    choices: ["homogeneity", "hostility", "familiarity"], correct: 0 },
+  { topic: "Social Perception II",
+    q: "Stereotypes operate at the cognitive level, prejudice at the affective level, and discrimination at the ___ level.",
+    choices: ["behavioral", "structural", "imagined"], correct: 0 },
+  { topic: "Social Perception II",
+    q: "The Implicit Association Test (IAT) assesses the strength of automatic ___ between concepts in memory.",
+    choices: ["associations", "rejections", "oppositions"], correct: 0 },
+  { topic: "Close Relationships",
+    q: "Adult attachment is commonly described along two dimensions: attachment anxiety and attachment ___.",
+    choices: ["avoidance", "aggression", "ambivalence"], correct: 0 },
+  { topic: "Group Processes I",
+    q: "According to Zajonc's drive theory, the mere presence of others elevates arousal, which strengthens the ___ response.",
+    choices: ["dominant", "verbal", "submissive"], correct: 0 },
+  { topic: "Group Processes I",
+    q: "In social psychology, the reduction of individual effort on group tasks is called social ___.",
+    choices: ["loafing", "inhibition", "fatigue"], correct: 0 },
+  { topic: "Group Processes I",
+    q: "___ is a temporary loss of self-awareness and personal accountability that can emerge in group contexts.",
+    choices: ["Deindividuation", "Depersonalization", "Deference"], correct: 0 },
+  { topic: "Group Processes II",
+    q: "In Tajfel's minimal group paradigm, people predominantly choose the in-group ___ option — favoring their group even at the cost of a smaller total.",
+    choices: ["maximization", "neutrality", "cooperation"], correct: 0 },
+  { topic: "Group Processes II",
+    q: "In the Robbers Cave study, hostility subsided when the groups cooperated toward shared, ___ goals.",
+    choices: ["superordinate", "competitive", "financial"], correct: 0 },
+  { topic: "Group Processes II",
+    q: "___ is a pattern of faulty decision making in cohesive groups, where the drive to reach consensus overrides the drive to get it right.",
+    choices: ["Groupthink", "Group polarization", "Group loafing"], correct: 0 },
+  { topic: "Group Processes II",
+    q: "In Galton's classic ox-weight demonstration, the average of ~800 independent guesses missed the true value by a single ___.",
+    choices: ["pound", "kilogram", "stone"], correct: 0 },
+  { topic: "Altruism",
+    q: "The tendency for individuals to be less likely to help when others are present is known as the bystander ___ effect.",
+    choices: ["non-intervention", "awareness", "sympathy"], correct: 0 },
+  { topic: "Altruism",
+    q: "In the Good Samaritan seminary study, the degree of ___, not the content of participants' moral reflections, determined who stopped.",
+    choices: ["hurry", "religiosity", "hunger"], correct: 0 },
+  { topic: "Altruism",
+    q: "___ ignorance occurs when each individual privately believes something is wrong but assumes others' calm behavior means no action is needed.",
+    choices: ["Pluralistic", "Diffused", "Reflective"], correct: 0 },
+  { topic: "Aggression",
+    q: "Reactive (or hostile) aggression is impulsive, typically accompanied by anger or fear — often described as ___-blooded.",
+    choices: ["hot", "cold", "thick"], correct: 0 },
+  { topic: "Aggression",
+    q: "The culture of ___ hypothesis explains higher rates of argument-related homicides in the U.S. South and Southwest.",
+    choices: ["honor", "shame", "silence"], correct: 0 },
+  { topic: "Aggression",
+    q: "Alcohol tends to narrow attentional focus onto the most salient cues — a phenomenon sometimes described as alcohol ___.",
+    choices: ["myopia", "dependence", "hypersensitivity"], correct: 0 },
+  { topic: "Social Influence",
+    q: "___ social influence occurs when people look to others as a source of information, particularly in ambiguous or uncertain situations.",
+    choices: ["Informational", "Normative", "Compulsive"], correct: 0 },
+  { topic: "Social Influence",
+    q: "___ social influence arises from the desire to be liked, accepted, or at least not rejected by others.",
+    choices: ["Normative", "Informational", "Reactive"], correct: 0 },
+  { topic: "Social Influence",
+    q: "Sherif's ___ effect experiment is a classic demonstration of informational social influence.",
+    choices: ["autokinetic", "stroboscopic", "phantom"], correct: 0 },
+  { topic: "Social Influence",
+    q: "In Asch's line experiment, participants conformed to the group's wrong answer about ___% of the time on critical trials.",
+    choices: ["37", "75", "5"], correct: 0 },
+  { topic: "Social Influence",
+    q: "In Asch's variations, more crucial than group size was ___: when the participant had even one ally, conformity dropped dramatically.",
+    choices: ["unanimity", "expertise", "gender"], correct: 0 },
+  { topic: "Social Influence",
+    q: "In the Goldstein & Cialdini hotel towel study, the message referring to guests who stayed in this very ___ produced the highest reuse rates.",
+    choices: ["room", "hotel", "city"], correct: 0 },
+  { topic: "Social Influence",
+    q: "In the ___ game, whatever the allocator chooses is implemented automatically — the recipient has no power to accept or reject.",
+    choices: ["dictator", "ultimatum", "trust"], correct: 0 },
+  { topic: "Social Influence",
+    q: "Cialdini's principle of ___ states that people feel obligated to return favors and repay kindness.",
+    choices: ["reciprocity", "consistency", "authority"], correct: 0 },
+  { topic: "Social Influence",
+    q: "The foot-in-the-___ technique first secures a small commitment before making a larger request.",
+    choices: ["door", "crowd", "market"], correct: 0 },
+  { topic: "Social Influence",
+    q: "Cialdini's principle of ___ states that people assign greater value to opportunities that appear limited or difficult to obtain.",
+    choices: ["scarcity", "liking", "social proof"], correct: 0 },
+  { topic: "Open Practices",
+    q: "In the original Bargh study, participants primed with elderly-related words walked approximately one second ___ than participants in the control condition.",
+    choices: ["slower", "faster", "more silently"], correct: 0 },
+  { topic: "Open Practices",
+    q: "The 'garden of forking paths' phenomenon is often called ___-hacking.",
+    choices: ["p", "a", "null"], correct: 0 },
+  { topic: "Open Practices",
+    q: "In a ___ study, researchers publicly specify their hypotheses, sampling plan, and analysis strategy before collecting data.",
+    choices: ["preregistered", "peer-reviewed", "meta-analytic"], correct: 0 },
+  { topic: "Cultural Variation",
+    q: "The 'WEIRD' acronym stands for Western, Educated, Industrialized, Rich, and ___.",
+    choices: ["Democratic", "Diverse", "Developed"], correct: 0 },
+  { topic: "Cultural Variation",
+    q: "Talhelm's rice–wheat theory proposes that historically rice-farming regions of China foster cultures emphasizing ___, holistic thinking, and social tightness.",
+    choices: ["interdependence", "individualism", "literacy"], correct: 0 },
+  { topic: "Cultural Variation",
+    q: "In Talhelm's Starbucks study, patrons in wheat regions were about three times more likely to ___ the chair blocking the aisle out of the way.",
+    choices: ["move", "repaint", "ignore"], correct: 0 }
+];
+
+/* Route to whichever bank is active for the current attempt */
+function activeBank() {
+  return state.quizType === 'fib' ? FIB_QUESTIONS : MC_QUESTIONS;
+}
+
+const QUIZ_META = {
+  mc:  { name: 'Multiple Choice',    subtitle: 'Get it right to unlock the Next button.',
+         emoji: '🎯', pill: '🎯 Multiple Choice · PSY 102' },
+  fib: { name: 'Fill in the Blank',  subtitle: 'One key term is missing — pick the one that fits.',
+         emoji: '✍️', pill: '✍️ Fill in the Blank · PSY 102' }
+};
+
+/* ============================================================
+   GAME STATE + LOGIC
+   ============================================================ */
+const LETTERS = ['A', 'B', 'C', 'D'];
+const COLORS = ['#fbbf24', '#f472b6', '#60a5fa', '#34d399', '#a78bfa', '#fb923c'];
+
+const STORAGE_KEY = 'psy102_attempts_v1';
+
+let state = {
+  quizType: 'mc',        // 'mc' or 'fib'
+  attemptNumber: 1,
+  startedAt: null,
+  remaining: [],
+  currentIndex: null,
+  currentQuestionNum: 1,
+  score: 0,
+  streak: 0,
+  answered: 0,
+  correctSelections: 0,   // total correct clicks (one per question completed)
+  wrongSelections: 0,     // total wrong clicks across all questions
+  firstTryCorrect: 0,     // questions nailed on the first click
+  skipped: 0,
+  wrongOnCurrent: new Set(),
+};
+
+function loadAttempts() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) { return []; }
+}
+
+function saveAttempts(attempts) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(attempts)); }
+  catch (e) { /* storage full or blocked — silent no-op */ }
+}
+
+function getNextAttemptNumber(quizType) {
+  const attempts = loadAttempts().filter(a => (a.quizType || 'mc') === quizType);
+  if (!attempts.length) return 1;
+  return Math.max(...attempts.map(a => a.attemptNumber || 0)) + 1;
+}
+
+function formatDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+       + ' · '
+       + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+}
+
+function formatDuration(ms) {
+  const s = Math.round(ms / 1000);
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  if (m === 0) return `${r}s`;
+  return `${m}m ${r}s`;
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startAttempt(quizType) {
+  state.quizType = quizType;
+  state.attemptNumber = getNextAttemptNumber(quizType);
+  state.startedAt = new Date().toISOString();
+  state.remaining = shuffle(activeBank().map((_, i) => i));
+  state.currentQuestionNum = 1;
+  state.score = 0;
+  state.streak = 0;
+  state.answered = 0;
+  state.correctSelections = 0;
+  state.wrongSelections = 0;
+  state.firstTryCorrect = 0;
+  state.skipped = 0;
+  state.wrongOnCurrent = new Set();
+
+  // Swap views
+  document.getElementById('homeScreen').style.display = 'none';
+  document.getElementById('quizScreen').style.display = '';
+
+  // Update the quiz header for this mode
+  const meta = QUIZ_META[quizType];
+  document.getElementById('quizPill').textContent = meta.pill;
+  document.getElementById('quizTitle').textContent = meta.name === 'Multiple Choice'
+    ? 'Social Psych Quiz Quest'
+    : 'Fill-in-the-Blank Quest';
+  document.getElementById('quizSubtitle').textContent = meta.subtitle;
+
+  // Reset UI chrome that may have been hidden by the finish screen
+  document.getElementById('skipBtn').style.display = '';
+  document.getElementById('historyLink').style.display = '';
+  document.getElementById('backHomeLink').style.display = '';
+  document.getElementById('nextWrap').classList.remove('show');
+  document.getElementById('homeConfirm').classList.remove('show');
+  document.querySelector('.top-nav').style.display = '';
+
+  updateStats();
+  nextQuestion();
+}
+
+// Legacy alias so any lingering caller keeps working
+function startGame() { startAttempt(state.quizType || 'mc'); }
+
+function nextQuestion() {
+  if (state.remaining.length === 0) {
+    showFinished();
+    return;
+  }
+  state.currentIndex = state.remaining.shift();
+  state.wrongOnCurrent = new Set();
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = activeBank()[state.currentIndex];
+  const card = document.getElementById('questionCard');
+  const answersEl = document.getElementById('answersContainer');
+
+  // Hide Next button until this question is answered correctly
+  document.getElementById('nextWrap').classList.remove('show');
+
+  // Reset animations
+  card.classList.remove('card-in');
+  void card.offsetWidth;
+  card.classList.add('card-in');
+
+  document.getElementById('topicTag').textContent = q.topic;
+  document.getElementById('questionNum').textContent = state.currentQuestionNum;
+
+  // For FIB: render the sentence with a styled blank where "___" appears.
+  // For MC: plain text is fine.
+  const qEl = document.getElementById('questionText');
+  const isFib = state.quizType === 'fib' && typeof q.q === 'string' && q.q.includes('___');
+  if (isFib) {
+    const parts = q.q.split('___');
+    qEl.innerHTML = escapeHtml(parts[0])
+      + '<span class="blank" id="blankSpan">______</span>'
+      + escapeHtml(parts[1] || '');
+  } else {
+    qEl.textContent = q.q;
+  }
+
+  // Shuffle answer order — choice count matches the bank (4 for MC, 3 for FIB)
+  const n = q.choices.length;
+  const order = shuffle(Array.from({ length: n }, (_, i) => i));
+  const correctShuffled = order.indexOf(q.correct);
+
+  answersEl.innerHTML = '';
+  order.forEach((origIdx, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.dataset.index = i;
+    btn.dataset.answerText = q.choices[origIdx]; // stash for filling the blank
+    btn.innerHTML = `
+      <span class="letter">${LETTERS[i]}</span>
+      <span class="choice-text">${escapeHtml(q.choices[origIdx])}</span>
+    `;
+    btn.onclick = () => handleAnswer(btn, i === correctShuffled);
+    answersEl.appendChild(btn);
+  });
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function handleAnswer(btn, isCorrect) {
+  const letterEl = btn.querySelector('.letter');
+
+  if (isCorrect) {
+    // Correct: celebrate, freeze the question, reveal the Next button.
+    // Question + options stay visible so the user can absorb the correct answer.
+    btn.classList.add('correct-pulse');
+    document.querySelectorAll('.answer-btn').forEach(b => b.disabled = true);
+
+    // In FIB mode, fill the blank in-place so the correct sentence "clicks".
+    const blank = document.getElementById('blankSpan');
+    if (blank && btn.dataset.answerText) {
+      blank.textContent = btn.dataset.answerText;
+      blank.classList.add('filled');
+    }
+
+    const firstTry = state.wrongOnCurrent.size === 0;
+    if (firstTry) {
+      state.streak += 1;
+      state.score += 10 + Math.min(state.streak - 1, 5) * 2;
+      state.firstTryCorrect += 1;
+    } else {
+      state.streak = 0;
+      state.score += 3;
+    }
+    state.correctSelections += 1;
+    state.answered += 1;
+    updateStats();
+    burstConfetti();
+
+    // Reveal the Next button — user clicks when they've mentally logged the answer.
+    const nextWrap = document.getElementById('nextWrap');
+    nextWrap.classList.add('show');
+    // Small delay before scrolling into view so the pulse animation is visible first
+    setTimeout(() => {
+      document.getElementById('nextBtn').focus({ preventScroll: true });
+      nextWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 250);
+  } else {
+    // Wrong: shake the letter, flash the button, keep question active
+    const idx = parseInt(btn.dataset.index, 10);
+    if (!state.wrongOnCurrent.has(idx)) {
+      state.wrongSelections += 1;
+    }
+    state.wrongOnCurrent.add(idx);
+    state.streak = 0;
+    updateStats();
+
+    letterEl.classList.remove('shake-letter');
+    btn.classList.remove('wrong-flash');
+    void letterEl.offsetWidth;
+    letterEl.classList.add('shake-letter');
+    btn.classList.add('wrong-flash');
+
+    setTimeout(() => {
+      letterEl.classList.remove('shake-letter');
+      letterEl.style.color = '#9ca3af';
+      letterEl.style.background = '#f3f4f6';
+      btn.classList.remove('wrong-flash');
+      btn.disabled = true;
+      btn.style.opacity = '0.5';
+    }, 600);
+  }
+}
+
+function updateStats() {
+  document.getElementById('scoreCount').textContent = state.score;
+  document.getElementById('streakCount').textContent = state.streak;
+  document.getElementById('answeredCount').textContent = state.answered;
+  const total = activeBank().length;
+  const pct = (state.answered / total) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+function burstConfetti() {
+  const layer = document.getElementById('confettiLayer');
+  const card = document.getElementById('questionCard').getBoundingClientRect();
+  const cx = card.left + card.width / 2;
+  const cy = card.top + card.height / 2;
+  for (let i = 0; i < 30; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'confetti-dot';
+    dot.style.background = COLORS[Math.floor(Math.random() * COLORS.length)];
+    dot.style.left = cx + 'px';
+    dot.style.top = cy + 'px';
+    const tx = (Math.random() - 0.5) * 600;
+    dot.style.setProperty('--tx', tx + 'px');
+    layer.appendChild(dot);
+    requestAnimationFrame(() => dot.classList.add('confetti-go'));
+    setTimeout(() => dot.remove(), 1400);
+  }
+}
+
+function currentAttemptRecord() {
+  const finishedAt = new Date().toISOString();
+  return {
+    quizType: state.quizType,
+    attemptNumber: state.attemptNumber,
+    startedAt: state.startedAt,
+    finishedAt,
+    durationMs: new Date(finishedAt) - new Date(state.startedAt),
+    totalQuestions: activeBank().length,
+    completed: state.answered,
+    correctSelections: state.correctSelections,
+    wrongSelections: state.wrongSelections,
+    firstTryCorrect: state.firstTryCorrect,
+    skipped: state.skipped,
+    score: state.score,
+  };
+}
+
+function renderAttemptRow(a, isCurrent) {
+  const type = a.quizType || 'mc';
+  const typeLabel = type === 'fib' ? 'FIB' : 'MC';
+  return `
+    <div class="attempt-row${isCurrent ? ' current' : ''}">
+      <div class="attempt-num">#${a.attemptNumber}</div>
+      <div class="attempt-details">
+        <span><span class="type-badge ${type}">${typeLabel}</span></span>
+        <span><span class="lbl">Score</span><span class="val">${a.score}</span></span>
+        <span><span class="lbl">Correct</span><span class="val">${a.correctSelections}</span></span>
+        <span><span class="lbl">Wrong</span><span class="val">${a.wrongSelections}</span></span>
+        <span><span class="lbl">1st-try</span><span class="val">${a.firstTryCorrect}/${a.totalQuestions}</span></span>
+        <span><span class="lbl">Skipped</span><span class="val">${a.skipped || 0}</span></span>
+        <span><span class="lbl">Time</span><span class="val">${formatDuration(a.durationMs || 0)}</span></span>
+      </div>
+      <div class="attempt-date">${formatDate(a.finishedAt || a.startedAt)}</div>
+    </div>
+  `;
+}
+
+function showFinished() {
+  const card = document.getElementById('questionCard');
+  const answersEl = document.getElementById('answersContainer');
+  document.getElementById('skipBtn').style.display = 'none';
+  document.getElementById('historyLink').style.display = 'none';
+  document.getElementById('backHomeLink').style.display = 'none';
+  document.getElementById('nextWrap').classList.remove('show');
+  document.getElementById('homeConfirm').classList.remove('show');
+  document.querySelector('.top-nav').style.display = 'none';
+
+  // Log this attempt to localStorage
+  const record = currentAttemptRecord();
+  const attempts = loadAttempts();
+  attempts.push(record);
+  saveAttempts(attempts);
+
+  // Sort newest first for display
+  const sorted = attempts.slice().sort((a, b) =>
+    new Date(b.finishedAt || b.startedAt) - new Date(a.finishedAt || a.startedAt)
+  );
+  const totalClicks = state.correctSelections + state.wrongSelections;
+  const accuracy = totalClicks === 0
+    ? '—'
+    : Math.round((state.correctSelections / totalClicks) * 100) + '%';
+  const meta = QUIZ_META[state.quizType];
+
+  card.innerHTML = `
+    <div class="finish-wrap">
+      <div class="finish-emoji">🎉</div>
+      <h2 class="finish-title">${meta.name} · Attempt #${state.attemptNumber} complete!</h2>
+      <p class="finish-sub">You worked through all ${activeBank().length} questions.</p>
+      <div class="finish-stats">
+        <div>
+          <div class="finish-stat-num score">${state.score}</div>
+          <div class="finish-stat-label">Final Score</div>
+        </div>
+        <div>
+          <div class="finish-stat-num answered">${state.correctSelections}</div>
+          <div class="finish-stat-label">Correct</div>
+        </div>
+        <div>
+          <div class="finish-stat-num" style="color:#dc2626">${state.wrongSelections}</div>
+          <div class="finish-stat-label">Wrong Clicks</div>
+        </div>
+      </div>
+      <p class="finish-sub" style="font-size:0.85rem;margin-bottom:24px">
+        First-try correct: <strong>${state.firstTryCorrect}/${activeBank().length}</strong>
+        · Skipped: <strong>${state.skipped}</strong>
+        · Selection accuracy: <strong>${accuracy}</strong>
+      </p>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:8px">
+        <button id="playAgainBtn" class="play-again-btn">Restart · New ${meta.name} Attempt 🔁</button>
+        <button id="finishHomeBtn" class="play-again-btn" style="background:linear-gradient(to right,#4b5563,#374151)">← Back to Home</button>
+      </div>
+      <div class="history-section">
+        <h3 class="history-title">All attempts (${attempts.length})</h3>
+        ${sorted.map(a => renderAttemptRow(a,
+          a.quizType === state.quizType && a.attemptNumber === state.attemptNumber
+        )).join('')}
+        <div style="text-align:center">
+          <button id="clearHistoryBtn" class="clear-history-btn">Clear all attempt history</button>
+        </div>
+      </div>
+    </div>
+  `;
+  answersEl.innerHTML = '';
+  document.getElementById('playAgainBtn').onclick = () => startAttempt(state.quizType);
+  document.getElementById('finishHomeBtn').onclick = showHome;
+  document.getElementById('clearHistoryBtn').onclick = () => {
+    if (confirm('Delete all saved attempts across both quizzes? This cannot be undone.')) {
+      saveAttempts([]);
+      showHome();
+    }
+  };
+}
+
+function showHistory() {
+  // Standalone history view accessible from the quiz-in-progress footer
+  const card = document.getElementById('questionCard');
+  const answersEl = document.getElementById('answersContainer');
+  document.getElementById('nextWrap').classList.remove('show');
+  const attempts = loadAttempts().slice().sort((a, b) => b.attemptNumber - a.attemptNumber);
+  const body = attempts.length
+    ? attempts.map(a => renderAttemptRow(a, false)).join('')
+    : `<p class="finish-sub" style="text-align:center">No attempts saved yet. Finish an attempt to log it here.</p>`;
+  card.innerHTML = `
+    <div class="finish-wrap">
+      <h2 class="finish-title" style="font-size:1.5rem">Past attempts</h2>
+      <div class="history-section" style="border-top:none;padding-top:8px">
+        ${body}
+      </div>
+      <button id="backBtn" class="play-again-btn" style="margin-top:16px">← Back to attempt #${state.attemptNumber}</button>
+    </div>
+  `;
+  answersEl.innerHTML = '';
+  document.getElementById('skipBtn').style.display = 'none';
+  document.getElementById('historyLink').style.display = 'none';
+  document.getElementById('backBtn').onclick = () => {
+    document.getElementById('skipBtn').style.display = '';
+    document.getElementById('historyLink').style.display = '';
+    renderQuestion();
+  };
+}
+
+document.getElementById('nextBtn').onclick = () => {
+  state.currentQuestionNum += 1;
+  nextQuestion();
+};
+
+document.getElementById('skipBtn').onclick = () => {
+  state.streak = 0;
+  state.skipped += 1;
+  updateStats();
+  nextQuestion();
+};
+
+document.getElementById('historyLink').onclick = showHistory;
+
+/* Home / History top-nav buttons — always tappable, no native confirm() (which
+   can misbehave inside embedded webviews / Claude's artifact preview). */
+function attemptInProgress() {
+  return state.answered > 0 && state.answered < activeBank().length;
+}
+function askLeaveConfirm() {
+  document.getElementById('homeConfirm').classList.add('show');
+  document.getElementById('confirmLeaveBtn').focus({ preventScroll: true });
+}
+function hideLeaveConfirm() {
+  document.getElementById('homeConfirm').classList.remove('show');
+}
+function goHomeAction() {
+  hideLeaveConfirm();
+  if (attemptInProgress()) {
+    askLeaveConfirm();
+  } else {
+    showHome();
+  }
+}
+
+document.getElementById('homeNavBtn').onclick = goHomeAction;
+document.getElementById('historyNavBtn').onclick = showHistory;
+document.getElementById('confirmLeaveBtn').onclick = () => {
+  hideLeaveConfirm();
+  showHome();
+};
+document.getElementById('confirmStayBtn').onclick = hideLeaveConfirm;
+
+// Legacy footer button still exists in DOM but is hidden via CSS.
+// Keep it working just in case something re-shows it.
+document.getElementById('backHomeLink').onclick = goHomeAction;
+
+/* ===== HOME SCREEN ===== */
+function bestScoreFor(type) {
+  const attempts = loadAttempts().filter(a => (a.quizType || 'mc') === type);
+  if (!attempts.length) return null;
+  return Math.max(...attempts.map(a => a.score || 0));
+}
+
+function showHome() {
+  // Show home, hide quiz
+  document.getElementById('quizScreen').style.display = 'none';
+  document.getElementById('homeScreen').style.display = '';
+
+  // Populate question counts + best scores
+  document.getElementById('mcCount').textContent = MC_QUESTIONS.length;
+  document.getElementById('fibCount').textContent = FIB_QUESTIONS.length;
+  const mcBest = bestScoreFor('mc');
+  const fibBest = bestScoreFor('fib');
+  document.getElementById('mcBest').textContent = mcBest === null ? '—' : mcBest;
+  document.getElementById('fibBest').textContent = fibBest === null ? '—' : fibBest;
+
+  // Recent attempts list (both types combined, newest first, top 8)
+  const attempts = loadAttempts().slice().sort((a, b) =>
+    new Date(b.finishedAt || b.startedAt) - new Date(a.finishedAt || a.startedAt)
+  );
+  const listEl = document.getElementById('homeAttemptsList');
+  const clearBtn = document.getElementById('homeClearBtn');
+  if (!attempts.length) {
+    listEl.innerHTML = `<div class="home-history-empty">No attempts yet — pick a quiz above to log your first one.</div>`;
+    clearBtn.style.display = 'none';
+  } else {
+    listEl.innerHTML = attempts.slice(0, 8).map(a => renderAttemptRow(a, false)).join('')
+      + (attempts.length > 8 ? `<div class="home-history-empty" style="padding-top:8px">+ ${attempts.length - 8} older attempt(s)</div>` : '');
+    clearBtn.style.display = '';
+  }
+}
+
+document.getElementById('homeClearBtn').onclick = () => {
+  if (confirm('Delete all saved attempts across both quizzes? This cannot be undone.')) {
+    saveAttempts([]);
+    showHome();
+  }
+};
+
+document.querySelectorAll('.mode-card').forEach(card => {
+  card.addEventListener('click', () => {
+    const type = card.dataset.quiz;
+    startAttempt(type);
+  });
+});
+
+// Kick things off — land on the home screen
+showHome();
+</script>
+</body></html>
